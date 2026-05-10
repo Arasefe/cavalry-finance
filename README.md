@@ -1,89 +1,122 @@
-# cavalry-finance
+# cavalry-sso-saml-finance
 
-A SAML 2.0 demo application styled as a restricted finance portal. Part of the Cavalry SSO demo suite — used alongside `cavalry-hr-portal` and `cavalry-dev-tools` to demonstrate that a single Entra ID login grants access to multiple independent applications.
+A Microsoft Entra ID SAML 2.0 demo app themed around a restricted finance portal. Part of the Cavalry SSO demo suite.
+
+**Port:** `3003` · **Protocol:** SAML 2.0 · **Library:** `@node-saml/passport-saml`
+
+---
+
+## Teaching Focus
+
+This app teaches **user assignment as IdP-level access control**.
+
+Students will see:
+- That `appRoleAssignmentRequired` is enabled — Entra ID will not issue a SAML assertion for this app unless the user is explicitly assigned
+- The difference between authentication (who you are) and authorisation (whether you are allowed into this specific app)
+- That being authenticated to HR Portal or Dev Tools does not automatically grant access to Finance
+- **Advanced demo:** Remove a student's assignment from this Enterprise App mid-demo — Entra ID blocks the assertion even though they are signed in to the other two apps
+
+---
+
+## Prerequisites
+
+- Node.js 18+
+- A Microsoft Entra ID tenant
+- An Entra ID user assigned to the `cavalry-sso-saml-finance` Enterprise Application
+
+---
 
 ## Overview
 
 | Property | Value |
-|----------|-------|
-| Port | 3003 |
+|---|---|
+| Port | `3003` |
 | Protocol | SAML 2.0 |
 | Identity Provider | Microsoft Entra ID (Cavalry tenant) |
 | Entity ID | `https://Cavalry77.onmicrosoft.com/cavalry-finance` |
 | ACS URL | `http://localhost:3003/auth/saml/callback` |
 | Theme | Navy — restricted financial portal with mock KPIs |
 
-## Prerequisites
-
-- Node.js 18+
-- An Entra ID user assigned to the `cavalry-finance` Enterprise Application
+---
 
 ## Setup
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+cp .env.example .env
+```
 
-2. The `.env` file is pre-configured. No changes needed for local development.
+Assign your user in Entra ID:
+- Go to **Entra ID → Enterprise Applications → cavalry-sso-saml-finance → Users and groups**
+- Click **Add user/group** and assign yourself
 
-3. Assign your user in Entra ID:
-   - Go to **Entra ID → Enterprise Applications → cavalry-finance → Users and groups**
-   - Click **Add user/group** and assign yourself
+---
 
-## Running
+## Run
 
 ```bash
 npm start
 ```
 
-Then open `http://localhost:3003` in your browser.
+Navigate to `http://localhost:3003` and click **Sign in with Microsoft Entra ID**.
 
-## SSO Demo Instructions
-
-Run all three apps in the suite simultaneously to demonstrate Single Sign-On:
-
-```bash
-# Terminal 1
-cd ~/Desktop/cavalry-hr-portal && npm start
-
-# Terminal 2
-cd ~/Desktop/cavalry-dev-tools && npm start
-
-# Terminal 3
-cd ~/Desktop/cavalry-finance && npm start
-```
-
-**Demo sequence for students:**
-1. Open `http://localhost:3001` — sign in with Entra ID (credentials + MFA)
-2. Open `http://localhost:3002` — automatically authenticated
-3. Open `http://localhost:3003` — automatically authenticated, notice the "Restricted" warning on the login page
-4. **Advanced demo**: Remove a student's user assignment from `cavalry-finance` in Entra ID, have them try to access it — Entra ID will block the SAML assertion even though they are already signed in to the other two apps
+---
 
 ## Endpoints
 
 | Endpoint | Description |
-|----------|-------------|
+|---|---|
 | `GET /` | Finance Portal landing page with restricted access warning |
-| `GET /auth/saml` | Initiates SAML login |
-| `POST /auth/saml/callback` | ACS URL — receives SAML assertion |
+| `GET /auth/saml` | Initiates SAML login — redirects to Entra ID |
+| `POST /auth/saml/callback` | ACS URL — receives signed SAML assertion |
 | `GET /auth/saml/metadata` | SP metadata XML |
-| `GET /dashboard` | Authenticated view with mock KPIs and SAML claims |
+| `GET /dashboard` | Authenticated view — mock KPIs and SAML claims |
 | `GET /logout` | Destroys local session |
+
+---
+
+## SSO Demo Sequence
+
+```bash
+# Terminal 1
+cd ~/Desktop/cavalry-sso-saml-hr && npm start
+
+# Terminal 2
+cd ~/Desktop/cavalry-sso-saml-devtools && npm start
+
+# Terminal 3
+cd ~/Desktop/cavalry-sso-saml-finance && npm start
+```
+
+**Demo sequence:**
+1. Open `http://localhost:3001` — sign in with Entra ID (credentials + MFA)
+2. Open `http://localhost:3002` — automatically authenticated
+3. Open `http://localhost:3003` — notice the "Restricted" warning on the landing page; sign in proceeds if the user is assigned
+4. **Advanced:** Remove the user's assignment from `cavalry-sso-saml-finance` in Entra ID → have them try to sign in → Entra ID blocks the assertion with `AADSTS50105`
+
+---
 
 ## Entra ID Registration
 
 | Setting | Value |
-|---------|-------|
-| Enterprise App | `cavalry-finance` |
+|---|---|
+| Enterprise App | `cavalry-sso-saml-finance` |
 | Service Principal ID | `3f394561-4a3c-4d79-9940-2c4d4a8f5af2` |
 | App Registration ID | `65616dbd-ded0-4006-be94-230418112611` |
 | SSO Mode | SAML |
 | Tenant | Cavalry (`61afc170-5fe3-4cd5-adaf-95fcfe0b6897`) |
 
-## What This App Teaches
+---
 
-- **User assignment as access control**: `appRoleAssignmentRequired` is enabled — Entra ID will not issue a SAML assertion for this app unless the user is explicitly assigned. This is the IdP-level enforcement of access control.
-- **Separation of authentication and authorisation**: SSO handles *who you are* (authentication). User assignment in Entra ID handles *whether you are allowed* (authorisation at the IdP level). The app itself can add further authorisation on top of the claims.
-- **Per-app access boundaries**: Being authenticated to HR Portal or Dev Tools does not automatically grant access to Finance — each Enterprise App controls its own user assignments independently
-- **The "Restricted" UI pattern**: In real enterprise apps, sensitive portals display access warnings before redirecting to the IdP — this demo shows that pattern
+## Part of the Cavalry Demo Suite
+
+| App | Port | Protocol | Focus |
+|---|---|---|---|
+| `cavalry-sso-saml-hr` | 3001 | SAML | SAML claims table |
+| `cavalry-sso-saml-devtools` | 3002 | SAML | Raw SAML assertion payload |
+| `cavalry-sso-saml-finance` | 3003 | SAML | User assignment access control |
+| `cavalry-sso-saml-portal` | 3004 | SAML | SP-initiated SAML flow walkthrough |
+| `cavalry-sso-saml-operations` | 3005 | SAML | Session metadata & continuity |
+| `cavalry-sso-oidc-finance` | 4001 | OIDC | ID Token claims & JWT structure |
+| `cavalry-sso-oidc-hr` | 4002 | OIDC | SSO session reuse & `sid` claim |
+| `cavalry-sso-oidc-marketing` | 4003 | OIDC | Scopes, access token vs ID token |

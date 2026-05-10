@@ -188,4 +188,4 @@ function requireAuth(req, res, next) {
 }
 
 const PORT = process.env.PORT || 3003;
-app.listen(PORT, () => console.log(`cavalry-finance    →  http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`cavalry-sso-saml-finance    →  http://localhost:${PORT}`));
